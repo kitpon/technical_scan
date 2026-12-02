@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SET / mai Multi-Timeframe MACD Scan Summary</title>
+    <style>
+        :root {
+            --bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --primary: #2563EB;
+            --primary-light: #EFF6FF;
+            --success: #059669;
+            --success-light: #ECFDF5;
+            --danger: #DC2626;
+            --danger-light: #FEF2F2;
+            --warning: #D97706;
+            --warning-light: #FFFBEB;
+            --purple: #7C3AED;
+            --purple-light: #F5F3FF;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding: 24px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        header {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 16px;
+        }
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1E293B;
+            margin-bottom: 6px;
+        }
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            align-items: start;
+        }
+        .stat-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            min-width: 120px;
+            text-align: center;
+        }
+        .stat-card .val {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .stat-card .lbl {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .stat-card.wide {
+            min-width: 0;
+        }
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+            justify-content: center;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            color: #0F172A;
+            cursor: pointer;
+            line-height: 1.5;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .chip:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(15,23,42,0.12);
+        }
+        .chip .c {
+            font-size: 9.5px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+        .chip.up {
+            background: #ECFDF5;
+            border-color: #A7F3D0;
+            color: #047857;
+        }
+        .chip.down {
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #B91C1C;
+        }
+        .chip.flat {
+            background: #F8FAFC;
+            color: #475569;
+        }
+        .chip-empty {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1E293B;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-box {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13.5px;
+            width: 240px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-box:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .btn-group {
+            display: flex;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+        .filter-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .filter-btn:hover {
+            color: var(--text-main);
+        }
+        .filter-btn.active {
+            background: var(--card-bg);
+            color: var(--primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        th {
+            background: #F1F5F9;
+            color: #475569;
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+        }
+        th:hover {
+            background: #E2E8F0;
+            color: var(--text-main);
+        }
+        th.sorted-asc::after { content: " ↑"; color: var(--primary); }
+        th.sorted-desc::after { content: " ↓"; color: var(--primary); }
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            color: #334155;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover td {
+            background: #F8FAFC;
+        }
+        .sym-cell {
+            font-weight: 800;
+            font-size: 14px;
+            color: #1E293B;
+        }
+        .sym-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-top: 1px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-g2 {
+            background: #DCFCE7;
+            color: #15803D;
+            border: 1px solid #BBF7D0;
+        }
+        .badge-turnaround {
+            background: #E0E7FF;
+            color: #4338CA;
+            border: 1px solid #C7D2FE;
+        }
+        .badge-g1 {
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #E2E8F0;
+        }
+        .badge-top9 {
+            background: #FEF3C7;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+            margin-left: 6px;
+            font-size: 10px;
+        }
+        .score-pill {
+            display: inline-block;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+        }
+        .score-high { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+        .score-mid { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+        .score-low { background: #F8FAFC; color: #64748B; border: 1px solid #E2E8F0; }
+
+        .pos { color: var(--success); font-weight: 600; }
+        .neg { color: var(--danger); font-weight: 600; }
+        .neutral { color: var(--text-muted); }
+
+        /* Chart Gallery */
+        .chart-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .chart-tab {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .chart-tab:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .chart-tab.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+        .chart-viewport {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .chart-viewport img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+            border: 1px solid #F1F5F9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h1>SET / mai Multi-Timeframe MACD Scanner</h1>
+                <p>Criteria: Monthly MACD &gt; 0 &bull; Weekly MACD &gt; 0 &bull; Daily MACD Pullbacks &amp; Fresh Crossovers &bull; ข้อมูล ณ 2 Dec 2026</p>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="val" id="stat-total">114</div>
+                    <div class="lbl">Total Matches</div>
+                </div>
+                <div class="stat-card wide">
+                    <div class="val" style="color: #059669;" id="stat-g2">8</div>
+                    <div class="lbl">Fresh MACD &gt; 0</div>
+                    <div class="chips" id="chips-g2"></div>
+                </div>
+                <div class="stat-card wide">
+                    <div class="val" style="color: #4338CA;" id="stat-turnaround">37</div>
+                    <div class="lbl">Early Turnaround</div>
+                    <div class="chips" id="chips-turnaround"></div>
+                </div>
+                <div class="stat-card wide">
+                    <div class="val" style="color: #D97706;" id="stat-top9">9</div>
+                    <div class="lbl">Top Focus</div>
+                    <div class="chips" id="chips-top9"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 3x3 Chart Viewer Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">🖼️ 3x3 Grid Technical Charts (16:9 Scale &bull; White Background)</div>
+                <div style="font-size: 13px; color: var(--text-muted);">Switch tabs to inspect each 3x3 chart page</div>
+            </div>
+            <div class="chart-nav">
+                <button class="chart-tab active" onclick="loadChart('chart_3x3_top_focus.png', this)">🎯 Top 9 Focus</button>
+                <button class="chart-tab" onclick="loadChart('chart_3x3_group2_and_turnaround.png', this)">⚡ Group 2 &amp; Turnarounds</button>
+                <button class="chart-tab" onclick="loadChart('chart_3x3_group1_pullbacks.png', this)">🔄 Group 1 Pullbacks</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_01.png&quot;, this)">Page 1</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_02.png&quot;, this)">Page 2</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_03.png&quot;, this)">Page 3</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_04.png&quot;, this)">Page 4</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_05.png&quot;, this)">Page 5</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_06.png&quot;, this)">Page 6</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_07.png&quot;, this)">Page 7</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_08.png&quot;, this)">Page 8</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_09.png&quot;, this)">Page 9</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_10.png&quot;, this)">Page 10</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_11.png&quot;, this)">Page 11</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_12.png&quot;, this)">Page 12</button>
+                <button class="chart-tab" onclick="loadChart(&quot;chart_3x3_page_13.png&quot;, this)">Page 13</button>
+            </div>
+            <div class="chart-viewport">
+                <img id="main-chart-img" src="chart_3x3_top_focus.png" alt="Technical Chart Grid">
+            </div>
+        </div>
+
+        <!-- Interactive Summary Table Section -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-title">📊 Multi-Timeframe Technical Scan Summary Table (<span id="showing-count">114</span> Stocks)</div>
+                <div class="controls">
+                    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search symbol or sector..." oninput="filterTable()">
+                    <div class="btn-group">
+                        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All (114)</button>
+                        <button class="filter-btn" data-filter="top9" onclick="setFilter('top9', this)">🎯 Top 9 Focus</button>
+                        <button class="filter-btn" data-filter="g2" onclick="setFilter('g2', this)">🟢 Group 2 (&le;5d)</button>
+                        <button class="filter-btn" data-filter="turnaround" onclick="setFilter('turnaround', this)">🔵 Early Turnaround</button>
+                        <button class="filter-btn" data-filter="liquid" onclick="setFilter('liquid', this)">💧 Liquid &gt;10M</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="stocksTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('idx')">#</th>
+                            <th onclick="sortTable('symbol')">Symbol</th>
+                            <th onclick="sortTable('sector')">Sector</th>
+                            <th onclick="sortTable('group_tag')">Category / Signal</th>
+                            <th onclick="sortTable('tech_score')">Score</th>
+                            <th onclick="sortTable('close')">Price</th>
+                            <th onclick="sortTable('chg_1d')">1D Chg</th>
+                            <th onclick="sortTable('d_macd')">Daily MACD</th>
+                            <th onclick="sortTable('d_hist')">Daily Hist</th>
+                            <th onclick="sortTable('w_macd')">Weekly MACD</th>
+                            <th onclick="sortTable('m_macd')">Monthly MACD</th>
+                            <th onclick="sortTable('rsi14')">RSI(14)</th>
+                            <th onclick="sortTable('avg_val20_m')">20D Avg Val (MB)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawData = [{"idx": 1, "symbol": "TISCO", "name": "TISCO", "sector": "Banking", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": 128.5, "chg_1d": 2.39043824701195, "days_macd_pos": 1, "days_hist_pos": 1, "d_macd": 0.188, "d_sig": 0.112, "d_hist": 0.076, "w_macd": 2.038, "m_macd": 7.358, "rsi14": 62.1, "ma10": 125.8, "ma25": 125.52, "ma55": 125.57, "ma89": 126.26, "ma200": 120.04, "above_ma200": true, "avg_val20_m": 360.79, "tech_score": 100}, {"idx": 2, "symbol": "CENTEL", "name": "CENTEL", "sector": "Tourism & Leisure", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": 46.3, "chg_1d": 1.3129102844638751, "days_macd_pos": 1, "days_hist_pos": 1, "d_macd": 0.117, "d_sig": 0.064, "d_hist": 0.054, "w_macd": 2.34, "m_macd": 2.415, "rsi14": 58.0, "ma10": 44.37, "ma25": 44.58, "ma55": 44.23, "ma89": 43.01, "ma200": 38.28, "above_ma200": true, "avg_val20_m": 162.0, "tech_score": 100}, {"idx": 3, "symbol": "CPN", "name": "CPN", "sector": "Property Development", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": 65.0, "chg_1d": -1.5151515151515138, "days_macd_pos": 2, "days_hist_pos": 0, "d_macd": 0.044, "d_sig": 0.166, "d_hist": -0.122, "w_macd": 0.142, "m_macd": 2.123, "rsi14": 51.5, "ma10": 64.47, "ma25": 65.18, "ma55": 63.99, "ma89": 64.85, "ma200": 64.72, "above_ma200": true, "avg_val20_m": 543.59, "tech_score": 91}, {"idx": 4, "symbol": "SAT", "name": "SAT", "sector": "Automotive", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": 16.5, "chg_1d": 0.917431192660545, "days_macd_pos": 3, "days_hist_pos": 17, "d_macd": 0.085, "d_sig": 0.014, "d_hist": 0.071, "w_macd": 0.188, "m_macd": 0.498, "rsi14": 67.8, "ma10": 16.07, "ma25": 15.93, "ma55": 16.07, "ma89": 16.12, "ma200": 15.62, "above_ma200": true, "avg_val20_m": 11.63, "tech_score": 90}, {"idx": 5, "symbol": "NYT", "name": "NYT", "sector": "Transportation & Logistics", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": 3.94, "chg_1d": 0.0, "days_macd_pos": 1, "days_hist_pos": 3, "d_macd": 0.004, "d_sig": -0.004, "d_hist": 0.008, "w_macd": 0.015, "m_macd": 0.15, "rsi14": 60.7, "ma10": 3.88, "ma25": 3.88, "ma55": 3.9, "ma89": 3.94, "ma200": 3.9, "above_ma200": true, "avg_val20_m": 3.2, "tech_score": 83}, {"idx": 6, "symbol": "NNCL", "name": "NNCL", "sector": "Property Development", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": 1.79, "chg_1d": 0.561797752808979, "days_macd_pos": 1, "days_hist_pos": 0, "d_macd": 0.0, "d_sig": 0.001, "d_hist": -0.001, "w_macd": 0.037, "m_macd": 0.016, "rsi14": 52.5, "ma10": 1.78, "ma25": 1.79, "ma55": 1.77, "ma89": 1.78, "ma200": 1.68, "above_ma200": true, "avg_val20_m": 0.29, "tech_score": 82}, {"idx": 7, "symbol": "THANA", "name": "THANA", "sector": "Property & Construction", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": 1.6, "chg_1d": 0.0, "days_macd_pos": 3, "days_hist_pos": 6, "d_macd": 0.006, "d_sig": -0.001, "d_hist": 0.007, "w_macd": 0.022, "m_macd": 0.052, "rsi14": 56.6, "ma10": 1.57, "ma25": 1.57, "ma55": 1.58, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.04, "tech_score": 71}, {"idx": 8, "symbol": "SUTHA", "name": "SUTHA", "sector": "Petrochemicals & Chemicals", "group_id": 2, "group_tag": "Group 2 (Fresh MACD > 0)", "tag_class": "badge-g2", "is_top9": true, "is_turnaround": false, "close": NaN, "chg_1d": NaN, "days_macd_pos": 2, "days_hist_pos": 2, "d_macd": 0.018, "d_sig": 0.007, "d_hist": 0.011, "w_macd": 0.134, "m_macd": 0.075, "rsi14": 37.2, "ma10": null, "ma25": null, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.05, "tech_score": 55}, {"idx": 9, "symbol": "KTB", "name": "KTB", "sector": "Banking", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": true, "is_turnaround": true, "close": 43.5, "chg_1d": 1.162790697674421, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.118, "d_sig": -0.205, "d_hist": 0.087, "w_macd": 1.512, "m_macd": 5.956, "rsi14": 56.3, "ma10": 42.38, "ma25": 42.79, "ma55": 43.11, "ma89": 43.36, "ma200": 38.59, "above_ma200": true, "avg_val20_m": 2431.56, "tech_score": 95}, {"idx": 10, "symbol": "COM7", "name": "COM7", "sector": "Commerce", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 31.8, "chg_1d": 0.952380952380949, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.295, "d_sig": -0.312, "d_hist": 0.017, "w_macd": 1.34, "m_macd": 1.725, "rsi14": 53.7, "ma10": 30.75, "ma25": 31.73, "ma55": 31.51, "ma89": 30.84, "ma200": 27.51, "above_ma200": true, "avg_val20_m": 345.18, "tech_score": 95}, {"idx": 11, "symbol": "SCCC", "name": "SCCC", "sector": "Construction Materials", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 153.5, "chg_1d": 1.655629139072845, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.038, "d_sig": -0.16, "d_hist": 0.122, "w_macd": 1.295, "m_macd": 0.956, "rsi14": 61.1, "ma10": 151.25, "ma25": 151.42, "ma55": 152.04, "ma89": 152.05, "ma200": 147.46, "above_ma200": true, "avg_val20_m": 11.84, "tech_score": 94}, {"idx": 12, "symbol": "SPRC", "name": "SPRC", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 13.2, "chg_1d": 2.325581395348819, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.386, "d_sig": -0.465, "d_hist": 0.08, "w_macd": 1.155, "m_macd": 1.648, "rsi14": 50.7, "ma10": 12.49, "ma25": 13.07, "ma55": 13.99, "ma89": 13.19, "ma200": 9.95, "above_ma200": true, "avg_val20_m": 334.0, "tech_score": 89}, {"idx": 13, "symbol": "TFG", "name": "TFG", "sector": "Food & Beverage", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 9.6, "chg_1d": 1.4799154334038, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.071, "d_sig": -0.092, "d_hist": 0.021, "w_macd": 0.142, "m_macd": 1.451, "rsi14": 57.0, "ma10": 9.14, "ma25": 9.41, "ma55": 9.49, "ma89": 9.63, "ma200": 9.06, "above_ma200": true, "avg_val20_m": 127.87, "tech_score": 89}, {"idx": 14, "symbol": "PLANB", "name": "PLANB", "sector": "Media & Publishing", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 7.74, "chg_1d": 1.0443864229765063, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.133, "d_sig": -0.06, "d_hist": -0.073, "w_macd": 0.789, "m_macd": 0.256, "rsi14": 46.3, "ma10": 7.63, "ma25": 8.17, "ma55": 7.71, "ma89": 7.12, "ma200": 5.59, "above_ma200": true, "avg_val20_m": 305.36, "tech_score": 84}, {"idx": 15, "symbol": "HANA", "name": "HANA", "sector": "Electronic Components", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 46.9, "chg_1d": 0.8602150537634357, "days_macd_pos": 0, "days_hist_pos": 13, "d_macd": -0.133, "d_sig": -0.609, "d_hist": 0.475, "w_macd": 2.933, "m_macd": 3.895, "rsi14": 53.5, "ma10": 45.48, "ma25": 44.22, "ma55": 47.67, "ma89": 45.63, "ma200": 36.86, "above_ma200": true, "avg_val20_m": 1923.07, "tech_score": 82}, {"idx": 16, "symbol": "TCAP", "name": "TCAP", "sector": "Banking", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 79.5, "chg_1d": 0.952380952380949, "days_macd_pos": 0, "days_hist_pos": 12, "d_macd": -0.207, "d_sig": -0.57, "d_hist": 0.362, "w_macd": 2.641, "m_macd": 8.273, "rsi14": 57.1, "ma10": 77.38, "ma25": 77.27, "ma55": 79.3, "ma89": 80.91, "ma200": 69.54, "above_ma200": true, "avg_val20_m": 204.84, "tech_score": 82}, {"idx": 17, "symbol": "CGH", "name": "CGH", "sector": "Finance & Securities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 0.7, "chg_1d": 1.449275362318847, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.0, "d_sig": -0.002, "d_hist": 0.002, "w_macd": 0.043, "m_macd": 0.008, "rsi14": 57.6, "ma10": 0.67, "ma25": 0.68, "ma55": 0.68, "ma89": 0.63, "ma200": 0.56, "above_ma200": true, "avg_val20_m": 0.81, "tech_score": 82}, {"idx": 18, "symbol": "STANLY", "name": "STANLY", "sector": "Automotive", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 232.0, "chg_1d": 2.6548672566371723, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -1.18, "d_sig": -0.913, "d_hist": -0.267, "w_macd": 2.655, "m_macd": 8.519, "rsi14": 55.1, "ma10": 226.9, "ma25": 232.68, "ma55": 228.53, "ma89": 229.42, "ma200": 221.72, "above_ma200": true, "avg_val20_m": 9.21, "tech_score": 80}, {"idx": 19, "symbol": "KCE", "name": "KCE", "sector": "Electronic Components", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 57.75, "chg_1d": 2.212389380530966, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -3.129, "d_sig": -3.673, "d_hist": 0.545, "w_macd": 5.239, "m_macd": 7.841, "rsi14": 47.5, "ma10": 54.22, "ma25": 59.49, "ma55": 65.99, "ma89": 60.12, "ma200": 43.19, "above_ma200": true, "avg_val20_m": 2364.66, "tech_score": 79}, {"idx": 20, "symbol": "SCGP", "name": "SCGP", "sector": "Packaging", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 26.0, "chg_1d": -0.3831417624521105, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.73, "d_sig": -0.828, "d_hist": 0.098, "w_macd": 0.125, "m_macd": 0.26, "rsi14": 44.0, "ma10": 25.42, "ma25": 26.31, "ma55": 28.25, "ma89": 28.94, "ma200": 25.71, "above_ma200": true, "avg_val20_m": 216.13, "tech_score": 79}, {"idx": 21, "symbol": "HTECH", "name": "HTECH", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 4.7, "chg_1d": 2.620087336244548, "days_macd_pos": 0, "days_hist_pos": 12, "d_macd": -0.013, "d_sig": -0.067, "d_hist": 0.054, "w_macd": 0.228, "m_macd": 0.389, "rsi14": 58.1, "ma10": 4.42, "ma25": 4.38, "ma55": 4.65, "ma89": 4.58, "ma200": 3.84, "above_ma200": true, "avg_val20_m": 7.14, "tech_score": 79}, {"idx": 22, "symbol": "BBL", "name": "BBL", "sector": "Banking", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 183.0, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -1.035, "d_sig": -1.263, "d_hist": 0.228, "w_macd": 0.986, "m_macd": 9.835, "rsi14": 51.7, "ma10": 180.6, "ma25": 182.36, "ma55": 185.26, "ma89": 187.56, "ma200": 178.8, "above_ma200": true, "avg_val20_m": 1274.88, "tech_score": 78}, {"idx": 23, "symbol": "PSL", "name": "PSL", "sector": "Transportation & Logistics", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 8.66, "chg_1d": 1.8823529411764683, "days_macd_pos": 0, "days_hist_pos": 4, "d_macd": -0.236, "d_sig": -0.302, "d_hist": 0.066, "w_macd": 0.16, "m_macd": 0.186, "rsi14": 48.3, "ma10": 8.35, "ma25": 8.67, "ma55": 9.37, "ma89": 9.48, "ma200": 8.18, "above_ma200": true, "avg_val20_m": 44.91, "tech_score": 76}, {"idx": 24, "symbol": "BAY", "name": "BAY", "sector": "Banking", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 39.4, "chg_1d": 2.604166666666674, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.151, "d_sig": -0.099, "d_hist": -0.053, "w_macd": 1.081, "m_macd": 3.667, "rsi14": 54.6, "ma10": 38.74, "ma25": 38.88, "ma55": 38.79, "ma89": 39.5, "ma200": 34.99, "above_ma200": true, "avg_val20_m": 26.79, "tech_score": 76}, {"idx": 25, "symbol": "PTT", "name": "PTT", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 38.1, "chg_1d": 0.5277044854881341, "days_macd_pos": 0, "days_hist_pos": 3, "d_macd": -0.731, "d_sig": -0.858, "d_hist": 0.127, "w_macd": 0.33, "m_macd": 1.612, "rsi14": 44.6, "ma10": 37.45, "ma25": 38.66, "ma55": 40.23, "ma89": 40.17, "ma200": 37.73, "above_ma200": true, "avg_val20_m": 3445.64, "tech_score": 74}, {"idx": 26, "symbol": "PTTGC", "name": "PTTGC", "sector": "Petrochemicals & Chemicals", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 39.1, "chg_1d": -0.5089058524172962, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -2.21, "d_sig": -2.494, "d_hist": 0.283, "w_macd": 1.247, "m_macd": 3.454, "rsi14": 40.1, "ma10": 38.2, "ma25": 41.05, "ma55": 46.24, "ma89": 44.3, "ma200": 38.06, "above_ma200": true, "avg_val20_m": 1253.89, "tech_score": 74}, {"idx": 27, "symbol": "TOP", "name": "TOP", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 57.75, "chg_1d": -0.8583690987124415, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -2.175, "d_sig": -2.601, "d_hist": 0.426, "w_macd": 1.478, "m_macd": 5.328, "rsi14": 45.6, "ma10": 56.08, "ma25": 58.14, "ma55": 64.49, "ma89": 64.41, "ma200": 55.5, "above_ma200": true, "avg_val20_m": 1185.31, "tech_score": 74}, {"idx": 28, "symbol": "TTB", "name": "TTB", "sector": "Banking", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 2.68, "chg_1d": -1.4705882352941235, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.038, "d_sig": -0.047, "d_hist": 0.009, "w_macd": 0.036, "m_macd": 0.267, "rsi14": 47.0, "ma10": 2.65, "ma25": 2.68, "ma55": 2.83, "ma89": 2.89, "ma200": 2.57, "above_ma200": true, "avg_val20_m": 711.35, "tech_score": 74}, {"idx": 29, "symbol": "RCL", "name": "RCL", "sector": "Transportation & Logistics", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 39.0, "chg_1d": 0.7751937984496138, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -1.9, "d_sig": -2.063, "d_hist": 0.163, "w_macd": 1.599, "m_macd": 4.206, "rsi14": 41.6, "ma10": 37.77, "ma25": 41.44, "ma55": 44.03, "ma89": 42.48, "ma200": 36.15, "above_ma200": true, "avg_val20_m": 169.62, "tech_score": 74}, {"idx": 30, "symbol": "PSP", "name": "PSP", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 6.9, "chg_1d": 5.828220858895716, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.178, "d_sig": -0.206, "d_hist": 0.028, "w_macd": 0.178, "m_macd": 0.354, "rsi14": 53.5, "ma10": 6.47, "ma25": 6.87, "ma55": 7.05, "ma89": 7.36, "ma200": 6.11, "above_ma200": true, "avg_val20_m": 9.1, "tech_score": 74}, {"idx": 31, "symbol": "ERW", "name": "ERW", "sector": "Tourism & Leisure", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.58, "chg_1d": 4.678362573099415, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.051, "d_sig": -0.036, "d_hist": -0.015, "w_macd": 0.131, "m_macd": 0.012, "rsi14": 51.6, "ma10": 3.49, "ma25": 3.57, "ma55": 3.61, "ma89": 3.62, "ma200": 3.17, "above_ma200": true, "avg_val20_m": 61.21, "tech_score": 73}, {"idx": 32, "symbol": "GPSC", "name": "GPSC", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 49.7, "chg_1d": 1.2219959266802416, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.583, "d_sig": -0.206, "d_hist": -0.377, "w_macd": 1.705, "m_macd": 1.736, "rsi14": 48.5, "ma10": 49.4, "ma25": 50.62, "ma55": 49.86, "ma89": 50.43, "ma200": 44.47, "above_ma200": true, "avg_val20_m": 646.01, "tech_score": 72}, {"idx": 33, "symbol": "SMT", "name": "SMT", "sector": "Electronic Components", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 5.74, "chg_1d": 4.3636363636363695, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.373, "d_sig": -0.319, "d_hist": -0.054, "w_macd": 0.69, "m_macd": 0.991, "rsi14": 44.9, "ma10": 5.61, "ma25": 6.3, "ma55": 6.48, "ma89": 6.08, "ma200": 3.95, "above_ma200": true, "avg_val20_m": 207.99, "tech_score": 72}, {"idx": 34, "symbol": "IRPC", "name": "IRPC", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 2.2, "chg_1d": -0.9009009009009028, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.151, "d_sig": -0.154, "d_hist": 0.002, "w_macd": 0.088, "m_macd": 0.222, "rsi14": 40.0, "ma10": 2.16, "ma25": 2.38, "ma55": 2.67, "ma89": 2.6, "ma200": 2.1, "above_ma200": true, "avg_val20_m": 176.4, "tech_score": 72}, {"idx": 35, "symbol": "RATCH", "name": "RATCH", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 36.0, "chg_1d": 0.5586592178770999, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.484, "d_sig": -0.45, "d_hist": -0.033, "w_macd": 0.762, "m_macd": 1.633, "rsi14": 44.9, "ma10": 35.86, "ma25": 36.53, "ma55": 37.27, "ma89": 37.55, "ma200": 33.84, "above_ma200": true, "avg_val20_m": 173.31, "tech_score": 72}, {"idx": 36, "symbol": "SGC", "name": "SGC", "sector": "Finance & Securities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.59, "chg_1d": 1.923076923076916, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.089, "d_sig": -0.072, "d_hist": -0.017, "w_macd": 0.086, "m_macd": 0.031, "rsi14": 42.1, "ma10": 1.55, "ma25": 1.77, "ma55": 1.73, "ma89": 1.69, "ma200": 1.38, "above_ma200": true, "avg_val20_m": 116.58, "tech_score": 72}, {"idx": 37, "symbol": "KBS", "name": "KBS", "sector": "Food & Beverage", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 6.28, "chg_1d": 0.319488817891389, "days_macd_pos": 0, "days_hist_pos": 3, "d_macd": -0.04, "d_sig": -0.055, "d_hist": 0.015, "w_macd": 0.088, "m_macd": 0.196, "rsi14": 52.2, "ma10": 6.18, "ma25": 6.25, "ma55": 6.35, "ma89": 6.31, "ma200": 6.02, "above_ma200": true, "avg_val20_m": 1.22, "tech_score": 72}, {"idx": 38, "symbol": "ASW", "name": "ASW", "sector": "Property Development", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 7.5, "chg_1d": 1.9021739130434807, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.052, "d_sig": -0.062, "d_hist": 0.01, "w_macd": 0.055, "m_macd": 0.062, "rsi14": 52.3, "ma10": 7.4, "ma25": 7.46, "ma55": 7.6, "ma89": 7.68, "ma200": 7.39, "above_ma200": true, "avg_val20_m": 1.12, "tech_score": 72}, {"idx": 39, "symbol": "EPG", "name": "EPG", "sector": "Construction Materials", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 5.28, "chg_1d": -0.3773584905660265, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.239, "d_sig": -0.247, "d_hist": 0.008, "w_macd": 0.11, "m_macd": 0.252, "rsi14": 41.0, "ma10": 5.24, "ma25": 5.55, "ma55": 5.96, "ma89": 6.03, "ma200": 5.04, "above_ma200": true, "avg_val20_m": 69.26, "tech_score": 71}, {"idx": 40, "symbol": "SPCG", "name": "SPCG", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 9.88, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.34, "d_sig": -0.346, "d_hist": 0.005, "w_macd": 0.201, "m_macd": 0.053, "rsi14": 39.0, "ma10": 9.81, "ma25": 10.21, "ma55": 11.0, "ma89": 10.59, "ma200": 9.75, "above_ma200": true, "avg_val20_m": 27.19, "tech_score": 71}, {"idx": 41, "symbol": "TKS", "name": "TKS", "sector": "Media & Publishing", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 7.88, "chg_1d": 1.285347043701801, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.041, "d_sig": -0.037, "d_hist": -0.003, "w_macd": 0.196, "m_macd": 0.212, "rsi14": 52.7, "ma10": 7.78, "ma25": 7.84, "ma55": 7.91, "ma89": 7.87, "ma200": 7.25, "above_ma200": true, "avg_val20_m": 1.89, "tech_score": 71}, {"idx": 42, "symbol": "GC", "name": "GC", "sector": "Petrochemicals & Chemicals", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 5.36, "chg_1d": 0.3745318352059934, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.011, "d_sig": 0.001, "d_hist": -0.013, "w_macd": 0.162, "m_macd": 0.106, "rsi14": 50.0, "ma10": 5.34, "ma25": 5.38, "ma55": 5.33, "ma89": 5.34, "ma200": 4.87, "above_ma200": true, "avg_val20_m": 0.58, "tech_score": 71}, {"idx": 43, "symbol": "GPI", "name": "GPI", "sector": "Media & Publishing", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 1.76, "chg_1d": 1.1494252873563315, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.008, "d_sig": -0.008, "d_hist": 0.0, "w_macd": 0.009, "m_macd": 0.03, "rsi14": 50.7, "ma10": 1.75, "ma25": 1.76, "ma55": 1.77, "ma89": 1.78, "ma200": 1.73, "above_ma200": true, "avg_val20_m": 0.26, "tech_score": 70}, {"idx": 44, "symbol": "MOONG", "name": "MOONG", "sector": "Consumer Products", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 2.28, "chg_1d": 1.7857142857142572, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.01, "d_sig": -0.011, "d_hist": 0.001, "w_macd": 0.001, "m_macd": 0.028, "rsi14": 54.2, "ma10": 2.25, "ma25": 2.26, "ma55": 2.28, "ma89": 2.31, "ma200": 2.28, "above_ma200": true, "avg_val20_m": 0.11, "tech_score": 70}, {"idx": 45, "symbol": "KGI", "name": "KGI", "sector": "Finance & Securities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 4.84, "chg_1d": -0.4115226337448652, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.002, "d_sig": 0.005, "d_hist": -0.007, "w_macd": 0.084, "m_macd": 0.146, "rsi14": 51.6, "ma10": 4.82, "ma25": 4.84, "ma55": 4.8, "ma89": 4.89, "ma200": 4.58, "above_ma200": true, "avg_val20_m": 9.48, "tech_score": 69}, {"idx": 46, "symbol": "GUNKUL", "name": "GUNKUL", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 4.46, "chg_1d": 2.764976958525356, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.153, "d_sig": -0.124, "d_hist": -0.029, "w_macd": 0.189, "m_macd": 0.598, "rsi14": 43.7, "ma10": 4.46, "ma25": 4.67, "ma55": 4.88, "ma89": 4.96, "ma200": 3.96, "above_ma200": true, "avg_val20_m": 379.1, "tech_score": 68}, {"idx": 47, "symbol": "BA", "name": "BA", "sector": "Transportation & Logistics", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 18.75, "chg_1d": 0.536193029490617, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.063, "d_sig": 0.024, "d_hist": -0.087, "w_macd": 0.52, "m_macd": 0.61, "rsi14": 46.8, "ma10": 18.91, "ma25": 18.92, "ma55": 18.98, "ma89": 19.01, "ma200": 17.15, "above_ma200": true, "avg_val20_m": 142.97, "tech_score": 68}, {"idx": 48, "symbol": "TRT", "name": "TRT", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 9.72, "chg_1d": -1.4198782961460377, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.535, "d_sig": -0.608, "d_hist": 0.074, "w_macd": 0.098, "m_macd": 2.098, "rsi14": 41.3, "ma10": 9.52, "ma25": 10.27, "ma55": 11.26, "ma89": 12.21, "ma200": 9.48, "above_ma200": true, "avg_val20_m": 21.83, "tech_score": 68}, {"idx": 49, "symbol": "MDX", "name": "MDX", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 3.12, "chg_1d": 0.6451612903225712, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.072, "d_sig": -0.075, "d_hist": 0.003, "w_macd": 0.066, "m_macd": 0.021, "rsi14": 44.4, "ma10": 3.12, "ma25": 3.15, "ma55": 3.36, "ma89": 3.43, "ma200": 2.94, "above_ma200": true, "avg_val20_m": 1.15, "tech_score": 68}, {"idx": 50, "symbol": "STC", "name": "STC", "sector": "Property & Construction", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 0.73, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.001, "d_sig": 0.001, "d_hist": -0.002, "w_macd": 0.049, "m_macd": 0.049, "rsi14": 50.0, "ma10": 0.73, "ma25": 0.73, "ma55": 0.73, "ma89": 0.69, "ma200": 0.59, "above_ma200": true, "avg_val20_m": 0.03, "tech_score": 67}, {"idx": 51, "symbol": "SINGER", "name": "SINGER", "sector": "Commerce", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 10.55, "chg_1d": 0.4761904761904745, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.701, "d_sig": -0.531, "d_hist": -0.17, "w_macd": 0.661, "m_macd": 0.194, "rsi14": 37.4, "ma10": 10.6, "ma25": 12.13, "ma55": 12.03, "ma89": 11.84, "ma200": 9.19, "above_ma200": true, "avg_val20_m": 152.95, "tech_score": 66}, {"idx": 52, "symbol": "TVO", "name": "TVO", "sector": "Food & Beverage", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 27.7, "chg_1d": 0.3623188405797117, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.232, "d_sig": -0.178, "d_hist": -0.055, "w_macd": 0.546, "m_macd": 1.128, "rsi14": 42.8, "ma10": 27.69, "ma25": 28.16, "ma55": 28.18, "ma89": 28.07, "ma200": 26.46, "above_ma200": true, "avg_val20_m": 19.51, "tech_score": 66}, {"idx": 53, "symbol": "AIE", "name": "AIE", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 1.34, "chg_1d": 0.7518796992481258, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.033, "d_sig": -0.034, "d_hist": 0.002, "w_macd": 0.025, "m_macd": 0.003, "rsi14": 39.7, "ma10": 1.34, "ma25": 1.37, "ma55": 1.46, "ma89": 1.47, "ma200": 1.29, "above_ma200": true, "avg_val20_m": 1.75, "tech_score": 66}, {"idx": 54, "symbol": "IRC", "name": "IRC", "sector": "Automotive", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 13.1, "chg_1d": 0.3831417624520883, "days_macd_pos": 0, "days_hist_pos": 5, "d_macd": -0.035, "d_sig": -0.045, "d_hist": 0.01, "w_macd": 0.281, "m_macd": 0.057, "rsi14": 50.4, "ma10": 13.04, "ma25": 13.07, "ma55": 13.21, "ma89": 13.0, "ma200": null, "above_ma200": false, "avg_val20_m": 0.16, "tech_score": 66}, {"idx": 55, "symbol": "TASCO", "name": "TASCO", "sector": "Construction Materials", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 16.25, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.252, "d_sig": -0.211, "d_hist": -0.042, "w_macd": 0.5, "m_macd": 0.054, "rsi14": 44.0, "ma10": 16.29, "ma25": 16.62, "ma55": 16.95, "ma89": 16.62, "ma200": 15.01, "above_ma200": true, "avg_val20_m": 73.31, "tech_score": 65}, {"idx": 56, "symbol": "PTTEP", "name": "PTTEP", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 144.0, "chg_1d": -1.7064846416382284, "days_macd_pos": 0, "days_hist_pos": 3, "d_macd": -2.047, "d_sig": -2.487, "d_hist": 0.44, "w_macd": 1.24, "m_macd": 5.276, "rsi14": 46.0, "ma10": 142.9, "ma25": 146.68, "ma55": 149.43, "ma89": 149.4, "ma200": 146.06, "above_ma200": false, "avg_val20_m": 1781.96, "tech_score": 64}, {"idx": 57, "symbol": "SCC", "name": "SCC", "sector": "Construction Materials", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 236.0, "chg_1d": -2.0746887966805017, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -6.397, "d_sig": -7.304, "d_hist": 0.907, "w_macd": 0.596, "m_macd": 4.929, "rsi14": 45.9, "ma10": 231.2, "ma25": 239.68, "ma55": 253.36, "ma89": 254.76, "ma200": 236.84, "above_ma200": false, "avg_val20_m": 853.33, "tech_score": 64}, {"idx": 58, "symbol": "STA", "name": "STA", "sector": "Agribusiness", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 18.3, "chg_1d": 3.977272727272729, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -1.081, "d_sig": -1.127, "d_hist": 0.046, "w_macd": 0.195, "m_macd": 0.726, "rsi14": 42.7, "ma10": 17.48, "ma25": 19.19, "ma55": 20.85, "ma89": 20.57, "ma200": 18.64, "above_ma200": false, "avg_val20_m": 266.77, "tech_score": 64}, {"idx": 59, "symbol": "TTW", "name": "TTW", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 9.78, "chg_1d": -0.6097560975609762, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.077, "d_sig": -0.07, "d_hist": -0.006, "w_macd": 0.039, "m_macd": 0.216, "rsi14": 43.0, "ma10": 9.77, "ma25": 9.93, "ma55": 9.99, "ma89": 10.15, "ma200": 9.72, "above_ma200": true, "avg_val20_m": 34.01, "tech_score": 64}, {"idx": 60, "symbol": "BBGI", "name": "BBGI", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 5.18, "chg_1d": 2.777777777777768, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.37, "d_sig": -0.345, "d_hist": -0.025, "w_macd": 0.256, "m_macd": 0.269, "rsi14": 33.9, "ma10": 5.17, "ma25": 5.77, "ma55": 6.28, "ma89": 6.1, "ma200": 4.92, "above_ma200": true, "avg_val20_m": 16.95, "tech_score": 64}, {"idx": 61, "symbol": "KKP", "name": "KKP", "sector": "Banking", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 109.5, "chg_1d": 0.9216589861751112, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -1.797, "d_sig": -1.063, "d_hist": -0.734, "w_macd": 4.643, "m_macd": 15.137, "rsi14": 42.5, "ma10": 110.8, "ma25": 113.3, "ma55": 114.08, "ma89": 114.15, "ma200": 97.26, "above_ma200": true, "avg_val20_m": 734.4, "tech_score": 63}, {"idx": 62, "symbol": "AMATA", "name": "AMATA", "sector": "Property Development", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 25.9, "chg_1d": 5.070993914807298, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -1.047, "d_sig": -0.94, "d_hist": -0.107, "w_macd": 0.285, "m_macd": 1.85, "rsi14": 45.1, "ma10": 26.14, "ma25": 26.51, "ma55": 29.48, "ma89": 29.83, "ma200": 25.53, "above_ma200": true, "avg_val20_m": 532.16, "tech_score": 63}, {"idx": 63, "symbol": "WHAUP", "name": "WHAUP", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 6.54, "chg_1d": 2.8301886792452717, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.174, "d_sig": -0.09, "d_hist": -0.084, "w_macd": 0.126, "m_macd": 0.763, "rsi14": 45.2, "ma10": 6.61, "ma25": 6.87, "ma55": 6.91, "ma89": 7.2, "ma200": 6.22, "above_ma200": true, "avg_val20_m": 121.58, "tech_score": 63}, {"idx": 64, "symbol": "SSP", "name": "SSP", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 6.36, "chg_1d": 3.2467532467532534, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.321, "d_sig": -0.233, "d_hist": -0.088, "w_macd": 0.651, "m_macd": 0.134, "rsi14": 38.9, "ma10": 6.46, "ma25": 7.04, "ma55": 7.35, "ma89": 6.45, "ma200": 4.91, "above_ma200": true, "avg_val20_m": 30.48, "tech_score": 63}, {"idx": 65, "symbol": "DMT", "name": "DMT", "sector": "Transportation & Logistics", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 12.05, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.01, "d_sig": -0.001, "d_hist": -0.009, "w_macd": 0.132, "m_macd": 0.264, "rsi14": 50.2, "ma10": 12.06, "ma25": 12.06, "ma55": 12.04, "ma89": 12.13, "ma200": 11.69, "above_ma200": true, "avg_val20_m": 2.87, "tech_score": 63}, {"idx": 66, "symbol": "BIZ", "name": "BIZ", "sector": "Personal Products & Pharmaceuticals", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 5.86, "chg_1d": -0.6779661016949157, "days_macd_pos": 0, "days_hist_pos": 4, "d_macd": -0.04, "d_sig": -0.056, "d_hist": 0.016, "w_macd": 0.129, "m_macd": 0.599, "rsi14": 48.2, "ma10": 5.81, "ma25": 5.87, "ma55": 5.99, "ma89": 5.99, "ma200": 5.5, "above_ma200": true, "avg_val20_m": 1.48, "tech_score": 63}, {"idx": 67, "symbol": "MBK", "name": "MBK", "sector": "Property Development", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 19.85, "chg_1d": -1.4888337468982438, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.088, "d_sig": -0.046, "d_hist": -0.042, "w_macd": 0.023, "m_macd": 0.825, "rsi14": 47.6, "ma10": 19.97, "ma25": 19.98, "ma55": 20.19, "ma89": 21.08, "ma200": 19.64, "above_ma200": true, "avg_val20_m": 54.11, "tech_score": 60}, {"idx": 68, "symbol": "ASEFA", "name": "ASEFA", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 6.3, "chg_1d": 0.961538461538458, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.221, "d_sig": -0.157, "d_hist": -0.064, "w_macd": 0.387, "m_macd": 0.781, "rsi14": 40.6, "ma10": 6.36, "ma25": 6.8, "ma55": 6.82, "ma89": 6.56, "ma200": 5.49, "above_ma200": true, "avg_val20_m": 7.0, "tech_score": 59}, {"idx": 69, "symbol": "SEAOIL", "name": "SEAOIL", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.42, "chg_1d": 1.183431952662728, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.034, "d_sig": -0.03, "d_hist": -0.004, "w_macd": 0.041, "m_macd": 0.151, "rsi14": 47.2, "ma10": 3.4, "ma25": 3.44, "ma55": 3.5, "ma89": 3.45, "ma200": 3.39, "above_ma200": true, "avg_val20_m": 0.99, "tech_score": 59}, {"idx": 70, "symbol": "QTC", "name": "QTC", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 4.82, "chg_1d": 0.4166666666666874, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.097, "d_sig": -0.087, "d_hist": -0.011, "w_macd": 0.167, "m_macd": 0.266, "rsi14": 41.6, "ma10": 4.81, "ma25": 4.98, "ma55": 5.08, "ma89": 5.05, "ma200": 4.41, "above_ma200": true, "avg_val20_m": 0.77, "tech_score": 59}, {"idx": 71, "symbol": "PPM", "name": "PPM", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 1.76, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 2, "d_macd": -0.046, "d_sig": -0.048, "d_hist": 0.002, "w_macd": 0.009, "m_macd": 0.014, "rsi14": 39.5, "ma10": 1.75, "ma25": 1.83, "ma55": 1.93, "ma89": 1.97, "ma200": 1.75, "above_ma200": true, "avg_val20_m": 0.09, "tech_score": 59}, {"idx": 72, "symbol": "TEAM", "name": "TEAM", "sector": "Electronic Components", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 4.72, "chg_1d": 1.2875536480686511, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.284, "d_sig": -0.278, "d_hist": -0.006, "w_macd": 0.195, "m_macd": 0.429, "rsi14": 40.2, "ma10": 4.68, "ma25": 5.01, "ma55": 5.58, "ma89": 5.46, "ma200": 4.38, "above_ma200": true, "avg_val20_m": 9.97, "tech_score": 58}, {"idx": 73, "symbol": "FTE", "name": "FTE", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 2.56, "chg_1d": 0.7874015748031482, "days_macd_pos": 0, "days_hist_pos": 13, "d_macd": -0.009, "d_sig": -0.014, "d_hist": 0.005, "w_macd": 0.047, "m_macd": 0.266, "rsi14": 50.9, "ma10": 2.55, "ma25": 2.51, "ma55": 2.61, "ma89": 2.64, "ma200": 2.4, "above_ma200": true, "avg_val20_m": 0.49, "tech_score": 58}, {"idx": 74, "symbol": "GULF", "name": "GULF", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 60.25, "chg_1d": 0.4166666666666652, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.695, "d_sig": -0.49, "d_hist": -0.205, "w_macd": 0.086, "m_macd": 3.667, "rsi14": 49.1, "ma10": 59.48, "ma25": 60.82, "ma55": 60.84, "ma89": 62.21, "ma200": 60.92, "above_ma200": false, "avg_val20_m": 3123.38, "tech_score": 57}, {"idx": 75, "symbol": "LOXLEY", "name": "LOXLEY", "sector": "Commerce", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.64, "chg_1d": -0.60606060606061, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.034, "d_sig": -0.03, "d_hist": -0.005, "w_macd": 0.046, "m_macd": 0.054, "rsi14": 41.3, "ma10": 1.65, "ma25": 1.7, "ma55": 1.75, "ma89": 1.7, "ma200": 1.55, "above_ma200": true, "avg_val20_m": 3.83, "tech_score": 57}, {"idx": 76, "symbol": "INOX", "name": "INOX", "sector": "Steel and Metal Products", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 3.66, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.048, "d_sig": -0.05, "d_hist": 0.001, "w_macd": 0.223, "m_macd": 0.905, "rsi14": 44.0, "ma10": 3.66, "ma25": 3.72, "ma55": 3.8, "ma89": 3.91, "ma200": 2.9, "above_ma200": true, "avg_val20_m": 0.07, "tech_score": 57}, {"idx": 77, "symbol": "PYLON", "name": "PYLON", "sector": "Construction Services", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.54, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.079, "d_sig": -0.07, "d_hist": -0.008, "w_macd": 0.065, "m_macd": 0.312, "rsi14": 40.4, "ma10": 3.53, "ma25": 3.64, "ma55": 3.78, "ma89": 3.78, "ma200": 3.45, "above_ma200": true, "avg_val20_m": 2.42, "tech_score": 56}, {"idx": 78, "symbol": "TACC", "name": "TACC", "sector": "Food & Beverage", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 6.14, "chg_1d": -0.6472491909385147, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.059, "d_sig": -0.038, "d_hist": -0.02, "w_macd": 0.08, "m_macd": 0.362, "rsi14": 38.0, "ma10": 6.22, "ma25": 6.33, "ma55": 6.35, "ma89": 6.4, "ma200": 6.04, "above_ma200": true, "avg_val20_m": 11.94, "tech_score": 55}, {"idx": 79, "symbol": "GTB", "name": "GTB", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 0.76, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.004, "d_sig": -0.003, "d_hist": -0.002, "w_macd": 0.013, "m_macd": 0.009, "rsi14": 43.3, "ma10": 0.77, "ma25": 0.77, "ma55": 0.77, "ma89": 0.76, "ma200": 0.74, "above_ma200": true, "avg_val20_m": 0.09, "tech_score": 55}, {"idx": 80, "symbol": "KUMWEL", "name": "KUMWEL", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.81, "chg_1d": 0.5555555555555536, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.084, "d_sig": -0.081, "d_hist": -0.003, "w_macd": 0.008, "m_macd": 0.124, "rsi14": 42.6, "ma10": 1.75, "ma25": 1.9, "ma55": 2.02, "ma89": 2.11, "ma200": 1.77, "above_ma200": true, "avg_val20_m": 0.21, "tech_score": 54}, {"idx": 81, "symbol": "STECON", "name": "STECON", "sector": "Construction Services", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 15.25, "chg_1d": 2.6936026936027035, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.816, "d_sig": -0.529, "d_hist": -0.288, "w_macd": 0.32, "m_macd": 2.339, "rsi14": 40.1, "ma10": 15.72, "ma25": 16.95, "ma55": 17.6, "ma89": 17.75, "ma200": 15.56, "above_ma200": false, "avg_val20_m": 505.04, "tech_score": 53}, {"idx": 82, "symbol": "UBA", "name": "UBA", "sector": "Services", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.22, "chg_1d": 0.8264462809917328, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.018, "d_sig": -0.015, "d_hist": -0.002, "w_macd": 0.032, "m_macd": 0.037, "rsi14": 38.5, "ma10": 1.23, "ma25": 1.25, "ma55": 1.29, "ma89": 1.27, "ma200": 1.16, "above_ma200": true, "avg_val20_m": 0.2, "tech_score": 53}, {"idx": 83, "symbol": "SRICHA", "name": "SRICHA", "sector": "Construction Services", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 17.15, "chg_1d": 0.586510263929596, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.121, "d_sig": -0.011, "d_hist": -0.109, "w_macd": 0.273, "m_macd": 2.623, "rsi14": 38.2, "ma10": 17.62, "ma25": 17.66, "ma55": 17.61, "ma89": 17.89, "ma200": 16.91, "above_ma200": true, "avg_val20_m": 7.71, "tech_score": 52}, {"idx": 84, "symbol": "IT", "name": "IT", "sector": "Commerce", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 6.32, "chg_1d": -0.3154574132492094, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.175, "d_sig": -0.163, "d_hist": -0.012, "w_macd": 0.158, "m_macd": 0.674, "rsi14": 39.8, "ma10": 6.32, "ma25": 6.59, "ma55": 6.82, "ma89": 7.15, "ma200": 5.87, "above_ma200": true, "avg_val20_m": 0.77, "tech_score": 52}, {"idx": 85, "symbol": "SWC", "name": "SWC", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": NaN, "chg_1d": NaN, "days_macd_pos": 0, "days_hist_pos": 4, "d_macd": -0.048, "d_sig": -0.063, "d_hist": 0.015, "w_macd": 0.09, "m_macd": 0.218, "rsi14": 52.5, "ma10": null, "ma25": null, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.02, "tech_score": 52}, {"idx": 86, "symbol": "AOT", "name": "AOT", "sector": "Transportation & Logistics", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 56.5, "chg_1d": -0.4405286343612369, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -1.111, "d_sig": -0.569, "d_hist": -0.542, "w_macd": 0.072, "m_macd": 1.57, "rsi14": 37.6, "ma10": 58.02, "ma25": 59.63, "ma55": 59.92, "ma89": 61.47, "ma200": 58.14, "above_ma200": false, "avg_val20_m": 1560.8, "tech_score": 51}, {"idx": 87, "symbol": "BCP", "name": "BCP", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 40.0, "chg_1d": 2.0408163265306145, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -2.44, "d_sig": -2.224, "d_hist": -0.216, "w_macd": 0.478, "m_macd": 2.538, "rsi14": 32.4, "ma10": 41.35, "ma25": 43.81, "ma55": 48.89, "ma89": 49.51, "ma200": 41.95, "above_ma200": false, "avg_val20_m": 676.23, "tech_score": 51}, {"idx": 88, "symbol": "AYUD", "name": "AYUD", "sector": "Insurance", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 41.5, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.317, "d_sig": -0.325, "d_hist": 0.008, "w_macd": 0.376, "m_macd": 2.012, "rsi14": 49.1, "ma10": 41.12, "ma25": null, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.44, "tech_score": 51}, {"idx": 89, "symbol": "LHFG", "name": "LHFG", "sector": "Banking", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.17, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.018, "d_sig": -0.013, "d_hist": -0.005, "w_macd": 0.013, "m_macd": 0.082, "rsi14": 37.6, "ma10": 1.18, "ma25": 1.21, "ma55": 1.22, "ma89": 1.23, "ma200": 1.16, "above_ma200": true, "avg_val20_m": 2.56, "tech_score": 50}, {"idx": 90, "symbol": "ADB", "name": "ADB", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 0.84, "chg_1d": -1.17647058823529, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.058, "d_sig": -0.049, "d_hist": -0.01, "w_macd": 0.033, "m_macd": 0.027, "rsi14": 34.6, "ma10": 0.86, "ma25": 0.97, "ma55": 1.04, "ma89": 1.06, "ma200": 0.82, "above_ma200": true, "avg_val20_m": 2.48, "tech_score": 50}, {"idx": 91, "symbol": "PCC", "name": "PCC", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.04, "chg_1d": 0.6622516556291425, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.057, "d_sig": -0.051, "d_hist": -0.005, "w_macd": 0.05, "m_macd": 0.072, "rsi14": 37.0, "ma10": 3.08, "ma25": 3.14, "ma55": 3.25, "ma89": 3.17, "ma200": 2.97, "above_ma200": true, "avg_val20_m": 1.53, "tech_score": 50}, {"idx": 92, "symbol": "TAE", "name": "TAE", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.43, "chg_1d": -0.694444444444442, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.047, "d_sig": -0.037, "d_hist": -0.01, "w_macd": 0.048, "m_macd": 0.175, "rsi14": 30.2, "ma10": 1.45, "ma25": 1.55, "ma55": 1.57, "ma89": 1.59, "ma200": 1.35, "above_ma200": true, "avg_val20_m": 1.3, "tech_score": 50}, {"idx": 93, "symbol": "SCL", "name": "SCL", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.59, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.014, "d_sig": -0.008, "d_hist": -0.007, "w_macd": 0.04, "m_macd": 0.096, "rsi14": 43.9, "ma10": 1.62, "ma25": 1.63, "ma55": 1.64, "ma89": 1.64, "ma200": 1.48, "above_ma200": true, "avg_val20_m": 0.16, "tech_score": 50}, {"idx": 94, "symbol": "NCAP", "name": "NCAP", "sector": "Finance & Securities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 2.92, "chg_1d": -0.6802721088435382, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.118, "d_sig": -0.099, "d_hist": -0.019, "w_macd": 0.012, "m_macd": 0.059, "rsi14": 38.0, "ma10": 2.92, "ma25": 3.17, "ma55": 3.21, "ma89": 3.34, "ma200": 2.97, "above_ma200": false, "avg_val20_m": 25.24, "tech_score": 49}, {"idx": 95, "symbol": "UKEM", "name": "UKEM", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 1.02, "chg_1d": -0.9708737864077666, "days_macd_pos": 0, "days_hist_pos": 1, "d_macd": -0.058, "d_sig": -0.058, "d_hist": 0.0, "w_macd": 0.001, "m_macd": 0.1, "rsi14": 37.9, "ma10": 1.03, "ma25": 1.1, "ma55": 1.23, "ma89": 1.28, "ma200": 1.07, "above_ma200": false, "avg_val20_m": 8.67, "tech_score": 49}, {"idx": 96, "symbol": "ROJNA", "name": "ROJNA", "sector": "Property Development", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 5.5, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.069, "d_sig": -0.056, "d_hist": -0.013, "w_macd": 0.023, "m_macd": 0.001, "rsi14": 43.7, "ma10": 5.5, "ma25": 5.62, "ma55": 5.67, "ma89": 5.79, "ma200": 5.51, "above_ma200": false, "avg_val20_m": 6.39, "tech_score": 49}, {"idx": 97, "symbol": "PAP", "name": "PAP", "sector": "Steel and Metal Products", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.0, "chg_1d": 2.7397260273972712, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.057, "d_sig": -0.054, "d_hist": -0.003, "w_macd": 0.132, "m_macd": 0.207, "rsi14": 43.2, "ma10": 2.98, "ma25": 3.08, "ma55": 3.15, "ma89": 3.11, "ma200": null, "above_ma200": false, "avg_val20_m": 0.26, "tech_score": 49}, {"idx": 98, "symbol": "INSET", "name": "INSET", "sector": "Information & Communication Technology", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.34, "chg_1d": 0.6024096385542244, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.314, "d_sig": -0.259, "d_hist": -0.055, "w_macd": 0.015, "m_macd": 0.413, "rsi14": 31.6, "ma10": 3.45, "ma25": 3.98, "ma55": 4.31, "ma89": 4.44, "ma200": 3.69, "above_ma200": false, "avg_val20_m": 70.87, "tech_score": 48}, {"idx": 99, "symbol": "CTW", "name": "CTW", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 6.04, "chg_1d": -0.6578947368421018, "days_macd_pos": 0, "days_hist_pos": 16, "d_macd": -0.052, "d_sig": -0.061, "d_hist": 0.009, "w_macd": 0.185, "m_macd": 0.633, "rsi14": 45.2, "ma10": 6.05, "ma25": 6.04, "ma55": 6.32, "ma89": 6.41, "ma200": 5.41, "above_ma200": true, "avg_val20_m": 0.32, "tech_score": 47}, {"idx": 100, "symbol": "PRG", "name": "PRG", "sector": "Food & Beverage", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 10.55, "chg_1d": -0.4716981132075415, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.017, "d_sig": -0.01, "d_hist": -0.007, "w_macd": 0.261, "m_macd": 0.374, "rsi14": 44.8, "ma10": 10.66, "ma25": 10.64, "ma55": 10.78, "ma89": 10.81, "ma200": 9.86, "above_ma200": true, "avg_val20_m": 0.12, "tech_score": 47}, {"idx": 101, "symbol": "TMD", "name": "TMD", "sector": "Packaging", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 27.2, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.042, "d_sig": -0.023, "d_hist": -0.018, "w_macd": 0.236, "m_macd": 0.682, "rsi14": 46.0, "ma10": 27.17, "ma25": 27.3, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 1.58, "tech_score": 46}, {"idx": 102, "symbol": "YUASA", "name": "YUASA", "sector": "Industrial", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 15.4, "chg_1d": 1.9867549668874276, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.185, "d_sig": -0.164, "d_hist": -0.022, "w_macd": 0.279, "m_macd": 0.995, "rsi14": 44.7, "ma10": null, "ma25": null, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.23, "tech_score": 45}, {"idx": 103, "symbol": "VARO", "name": "VARO", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Early Turnaround)", "tag_class": "badge-turnaround", "is_top9": false, "is_turnaround": true, "close": 4.84, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 3, "d_macd": -0.21, "d_sig": -0.226, "d_hist": 0.016, "w_macd": 0.116, "m_macd": 0.091, "rsi14": 31.8, "ma10": null, "ma25": null, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.15, "tech_score": 45}, {"idx": 104, "symbol": "SELIC", "name": "SELIC", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.0, "chg_1d": 1.3513513513513598, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.057, "d_sig": -0.039, "d_hist": -0.019, "w_macd": 0.068, "m_macd": 0.067, "rsi14": 40.9, "ma10": 3.01, "ma25": 3.11, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.11, "tech_score": 45}, {"idx": 105, "symbol": "UP", "name": "UP", "sector": "Petrochemicals & Chemicals", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 25.5, "chg_1d": 1.5936254980079667, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.192, "d_sig": -0.175, "d_hist": -0.017, "w_macd": 0.495, "m_macd": 1.687, "rsi14": 48.2, "ma10": 25.33, "ma25": 25.6, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.06, "tech_score": 44}, {"idx": 106, "symbol": "PIS", "name": "PIS", "sector": "Technology", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 5.08, "chg_1d": -0.78125, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.141, "d_sig": -0.135, "d_hist": -0.007, "w_macd": 0.203, "m_macd": 0.002, "rsi14": 38.5, "ma10": 5.17, "ma25": 5.26, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.58, "tech_score": 43}, {"idx": 107, "symbol": "AKR", "name": "AKR", "sector": "Industrial Materials & Machinery", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 0.94, "chg_1d": -1.0526315789473717, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.024, "d_sig": -0.021, "d_hist": -0.003, "w_macd": 0.015, "m_macd": 0.009, "rsi14": 34.8, "ma10": 0.96, "ma25": 0.99, "ma55": 1.03, "ma89": 0.99, "ma200": 0.94, "above_ma200": false, "avg_val20_m": 8.24, "tech_score": 42}, {"idx": 108, "symbol": "ADVICE", "name": "ADVICE", "sector": "Commerce", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 6.28, "chg_1d": -0.3174603174603052, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.17, "d_sig": -0.15, "d_hist": -0.02, "w_macd": 0.022, "m_macd": 0.373, "rsi14": 36.1, "ma10": 6.33, "ma25": 6.59, "ma55": 6.76, "ma89": 6.93, "ma200": 6.4, "above_ma200": false, "avg_val20_m": 7.83, "tech_score": 42}, {"idx": 109, "symbol": "2S", "name": "2S", "sector": "Steel and Metal Products", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.14, "chg_1d": 0.0, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.11, "d_sig": -0.11, "d_hist": -0.0, "w_macd": 0.03, "m_macd": 0.139, "rsi14": 30.5, "ma10": 3.11, "ma25": 3.32, "ma55": 3.46, "ma89": 3.55, "ma200": 3.15, "above_ma200": false, "avg_val20_m": 0.59, "tech_score": 42}, {"idx": 110, "symbol": "SPVI", "name": "SPVI", "sector": "Technology", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 3.16, "chg_1d": 1.935483870967736, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.124, "d_sig": -0.103, "d_hist": -0.022, "w_macd": 0.022, "m_macd": 0.136, "rsi14": 38.4, "ma10": 3.17, "ma25": 3.36, "ma55": 3.49, "ma89": 3.57, "ma200": 3.24, "above_ma200": false, "avg_val20_m": 2.73, "tech_score": 40}, {"idx": 111, "symbol": "KBSPIF", "name": "KBSPIF", "sector": "Energy & Utilities", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 9.12, "chg_1d": -0.4366812227074357, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.042, "d_sig": -0.026, "d_hist": -0.016, "w_macd": 0.038, "m_macd": 0.28, "rsi14": 30.5, "ma10": 9.26, "ma25": 9.29, "ma55": 9.35, "ma89": 9.45, "ma200": 9.12, "above_ma200": true, "avg_val20_m": 0.73, "tech_score": 40}, {"idx": 112, "symbol": "ROCK", "name": "ROCK", "sector": "Home & Office Products", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": NaN, "chg_1d": NaN, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.127, "d_sig": -0.109, "d_hist": -0.018, "w_macd": 0.034, "m_macd": 0.069, "rsi14": 55.4, "ma10": null, "ma25": null, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.03, "tech_score": 40}, {"idx": 113, "symbol": "CNT", "name": "CNT", "sector": "Construction Services", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 1.73, "chg_1d": -4.41988950276243, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.35, "d_sig": -0.215, "d_hist": -0.135, "w_macd": 0.164, "m_macd": 0.314, "rsi14": 17.7, "ma10": 2.28, "ma25": 2.77, "ma55": 3.01, "ma89": 2.84, "ma200": null, "above_ma200": false, "avg_val20_m": 11.72, "tech_score": 37}, {"idx": 114, "symbol": "BJCHI", "name": "BJCHI", "sector": "Construction Services", "group_id": 1, "group_tag": "Group 1 (Pullback)", "tag_class": "badge-g1", "is_top9": false, "is_turnaround": false, "close": 2.8, "chg_1d": 0.7194244604316502, "days_macd_pos": 0, "days_hist_pos": 0, "d_macd": -0.076, "d_sig": -0.069, "d_hist": -0.007, "w_macd": 0.268, "m_macd": 0.487, "rsi14": 27.7, "ma10": null, "ma25": null, "ma55": null, "ma89": null, "ma200": null, "above_ma200": false, "avg_val20_m": 0.08, "tech_score": 35}];
+        let currentFilter = 'all';
+        let sortKey = 'idx';
+        let sortAsc = true;
+
+        // ---- ticker chips for the header cards ---------------------------------
+        function chipHtml(d) {
+            const cls = d.chg_1d > 0 ? 'up' : (d.chg_1d < 0 ? 'down' : 'flat');
+            const sign = d.chg_1d > 0 ? '+' : '';
+            const tip = `${d.name} · Score ${d.tech_score} · ${sign}${d.chg_1d.toFixed(2)}% · RSI ${d.rsi14.toFixed(1)}`;
+            return `<button class="chip ${cls}" title="${tip}" onclick="focusSymbol('${d.symbol}')">`
+                 + `<span class="s">${d.symbol}</span>`
+                 + `<span class="c">${sign}${d.chg_1d.toFixed(2)}%</span></button>`;
+        }
+
+        // ---- header stats: always recomputed from the data of THIS run ----------
+        function updateStats() {
+            const groups = {
+                'stat-g2': rawData.filter(d => d.group_id === 2),
+                'stat-turnaround': rawData.filter(d => d.is_turnaround),
+                'stat-top9': rawData.filter(d => d.is_top9)
+            };
+            document.getElementById('stat-total').innerText = rawData.length;
+
+            Object.keys(groups).forEach(id => {
+                const rows = groups[id];
+                const valEl = document.getElementById(id);
+                if (valEl) valEl.innerText = rows.length;
+                const chipsEl = document.getElementById(id.replace('stat-', 'chips-'));
+                if (chipsEl) {
+                    chipsEl.innerHTML = rows.length
+                        ? rows.map(chipHtml).join('')
+                        : '<span class="chip-empty">— ไม่มีหุ้นเข้าเกณฑ์รอบนี้ —</span>';
+                }
+            });
+
+            const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+            if (allBtn) allBtn.innerText = `All (${rawData.length})`;
+        }
+
+        // ---- click a ticker chip -> jump to it in the table ---------------------
+        function focusSymbol(sym) {
+            document.getElementById('searchInput').value = sym;
+            setFilter('all', document.querySelector('.filter-btn[data-filter="all"]'));
+            document.getElementById('stocksTable').scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+
+        function loadChart(filename, btn) {
+            document.getElementById('main-chart-img').src = filename;
+            document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function setFilter(filterType, btn) {
+            currentFilter = filterType;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderTable();
+        }
+
+        function filterTable() {
+            renderTable();
+        }
+
+        function sortTable(key) {
+            if (sortKey === key) {
+                sortAsc = !sortAsc;
+            } else {
+                sortKey = key;
+                sortAsc = (key === 'symbol' || key === 'sector' || key === 'group_tag') ? true : false;
+            }
+            
+            document.querySelectorAll('th').forEach(th => {
+                th.classList.remove('sorted-asc', 'sorted-desc');
+            });
+            
+            renderTable();
+        }
+
+        function renderTable() {
+            const query = document.getElementById('searchInput').value.trim().toUpperCase();
+            const tbody = document.getElementById('tableBody');
+            
+            let filtered = rawData.filter(d => {
+                // Search query
+                const matchSearch = d.symbol.toUpperCase().includes(query) || 
+                                    d.name.toUpperCase().includes(query) || 
+                                    d.sector.toUpperCase().includes(query);
+                if (!matchSearch) return false;
+
+                // Category filter
+                if (currentFilter === 'top9') return d.is_top9;
+                if (currentFilter === 'g2') return d.group_id === 2;
+                if (currentFilter === 'turnaround') return d.is_turnaround;
+                if (currentFilter === 'liquid') return d.avg_val20_m >= 10.0;
+                return true;
+            });
+
+            // Sorting
+            filtered.sort((a, b) => {
+                let vA = a[sortKey];
+                let vB = b[sortKey];
+                if (typeof vA === 'string') {
+                    return sortAsc ? vA.localeCompare(vB) : vB.localeCompare(vA);
+                }
+                return sortAsc ? (vA - vB) : (vB - vA);
+            });
+
+            document.getElementById('showing-count').innerText = filtered.length;
+
+            tbody.innerHTML = filtered.map(d => {
+                const chgClass = d.chg_1d > 0 ? 'pos' : (d.chg_1d < 0 ? 'neg' : 'neutral');
+                const chgSign = d.chg_1d > 0 ? '+' : '';
+                
+                const dMacdClass = d.d_macd >= 0 ? 'pos' : 'neg';
+                const dHistClass = d.d_hist >= 0 ? 'pos' : 'neg';
+                const wMacdClass = d.w_macd >= 0 ? 'pos' : 'neg';
+                const mMacdClass = d.m_macd >= 0 ? 'pos' : 'neg';
+                
+                let scoreClass = 'score-low';
+                if (d.tech_score >= 80) scoreClass = 'score-high';
+                else if (d.tech_score >= 65) scoreClass = 'score-mid';
+
+                const top9Badge = d.is_top9 ? '<span class="badge badge-top9">TOP 9</span>' : '';
+
+                return `<tr>
+                    <td style="color: var(--text-muted);">${d.idx}</td>
+                    <td>
+                        <div class="sym-cell">${d.symbol}${top9Badge}</div>
+                        <div class="sym-name">${d.name}</div>
+                    </td>
+                    <td>${d.sector}</td>
+                    <td><span class="badge ${d.tag_class}">${d.group_tag}</span></td>
+                    <td><span class="score-pill ${scoreClass}">${d.tech_score}</span></td>
+                    <td style="font-weight: 700;">${d.close.toFixed(2)}</td>
+                    <td class="${chgClass}">${chgSign}${d.chg_1d.toFixed(2)}%</td>
+                    <td class="${dMacdClass}">${d.d_macd >= 0 ? '+' : ''}${d.d_macd.toFixed(3)}</td>
+                    <td class="${dHistClass}">${d.d_hist >= 0 ? '+' : ''}${d.d_hist.toFixed(3)}</td>
+                    <td class="${wMacdClass}">+${d.w_macd.toFixed(3)}</td>
+                    <td class="${mMacdClass}">+${d.m_macd.toFixed(3)}</td>
+                    <td style="font-weight: 600;">${d.rsi14.toFixed(1)}</td>
+                    <td style="font-weight: 600;">${d.avg_val20_m.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Initial render — counts always come from rawData, never hardcoded
+        updateStats();
+        renderTable();
+    </script>
+</body>
+</html>
