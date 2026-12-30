@@ -1,0 +1,72 @@
+symbol,name,sector,industry,group,group_id,early_turnaround,days_macd_pos,days_hist_pos,close,chg_1d,d_macd,d_sig,d_hist,w_macd,m_macd,rsi14,ma10,ma25,ma55,ma89,ma200,above_ma200,ma_alignment,avg_val20_m,last_val_m,tech_score
+SCB,SCB,Banking,Financials,Group 2: Daily MACD > 0 (<= 5d),2,False,5,3,156.0,0.0,0.609,0.357,0.252,2.265,9.824,60.0,153.4,153.68,151.78,151.85,147.37,True,False,1507.15,711.88,100
+CPN,CPN,Property Development,Property & Construction,Group 2: Daily MACD > 0 (<= 5d),2,False,1,2,66.0,1.538461538461533,0.091,-0.003,0.094,0.254,2.203,58.9,64.72,64.63,64.42,64.4,64.83,True,False,393.83,518.6,100
+BBL,BBL,Banking,Financials,Group 2: Daily MACD > 0 (<= 5d),2,False,3,5,189.0,0.2652519893899141,1.222,-0.031,1.253,0.879,10.314,65.9,182.75,181.4,182.55,185.86,180.1,True,False,1255.38,896.5,96
+KBANK,KBANK,Banking,Financials,Group 2: Daily MACD > 0 (<= 5d),2,False,3,2,249.0,-0.7968127490039834,0.322,0.258,0.064,7.011,25.602,51.8,246.9,248.84,244.98,246.48,224.97,True,False,2035.04,1240.16,95
+KTB,KTB,Banking,Financials,Group 2: Daily MACD > 0 (<= 5d),2,False,5,5,43.7,-0.6818181818181723,0.26,0.14,0.12,1.238,5.972,54.6,43.32,42.95,42.93,43.26,39.55,True,False,1907.46,1327.69,95
+BA,BA,Transportation & Logistics,Services,Group 2: Daily MACD > 0 (<= 5d),2,False,1,9,19.1,0.7915567282322122,0.016,-0.023,0.039,0.41,0.638,54.8,18.94,18.81,18.89,18.96,17.27,True,False,90.02,26.07,92
+BAY,BAY,Banking,Financials,Group 2: Daily MACD > 0 (<= 5d),2,False,2,4,39.6,1.0204081632652962,0.065,-0.02,0.085,0.816,3.683,55.3,38.89,38.9,39.04,39.14,36.02,True,False,27.12,20.6,89
+TFFIF,TFFIF,Transportation & Logistics,Services,Group 2: Daily MACD > 0 (<= 5d),2,False,2,2,7.08,0.0,0.002,-0.001,0.002,0.077,0.131,52.7,7.06,7.07,7.05,7.05,6.84,True,False,12.45,7.41,89
+TKS,TKS,Media & Publishing,Services,Group 2: Daily MACD > 0 (<= 5d),2,False,2,5,7.94,0.761421319796951,0.011,-0.013,0.024,0.141,0.217,60.1,7.81,7.79,7.86,7.89,7.35,True,False,1.01,0.82,89
+TTW,TTW,Energy & Utilities,Resources,Group 2: Daily MACD > 0 (<= 5d),2,False,5,10,10.0,0.40160642570279403,0.029,0.001,0.028,0.03,0.233,56.7,9.95,9.83,9.93,10.04,9.77,True,False,18.44,9.31,88
+PRG,PRG,Food & Beverage,Agro & Food Industry,Group 2: Daily MACD > 0 (<= 5d),2,False,4,13,10.95,0.0,0.05,0.015,0.035,0.241,0.406,61.4,10.74,10.69,10.66,10.83,9.99,True,False,0.13,0.17,87
+KCE,KCE,Electronic Components,Technology,Group 2: Daily MACD > 0 (<= 5d),2,False,1,18,60.25,-0.8230452674897082,0.144,-0.71,0.854,3.51,8.04,55.0,58.4,56.26,62.73,62.52,46.23,True,False,1316.94,1155.82,83
+ASW,ASW,Property Development,Property & Construction,Group 2: Daily MACD > 0 (<= 5d),2,False,1,17,7.62,2.4193548387096753,0.005,-0.012,0.016,0.036,0.072,63.0,7.47,7.44,7.51,7.64,7.43,True,False,0.69,1.77,81
+PSL,PSL,Transportation & Logistics,Services,Group 2: Daily MACD > 0 (<= 5d),2,False,1,20,8.88,1.6018306636155666,0.004,-0.032,0.036,0.077,0.204,54.3,8.73,8.62,8.93,9.45,8.33,True,False,36.7,24.15,80
+ROJNA,ROJNA,Property Development,Property & Construction,Group 2: Daily MACD > 0 (<= 5d),2,False,1,15,5.62,0.0,0.001,-0.017,0.018,0.007,0.01,55.6,5.57,5.53,5.62,5.69,5.54,True,False,3.32,3.23,77
+PCC,PCC,Industrial Materials & Machinery,Industrials,Group 2: Daily MACD > 0 (<= 5d),2,False,1,14,3.14,0.0,0.0,-0.015,0.015,0.03,0.08,56.1,3.11,3.08,3.18,3.19,2.99,True,False,0.91,0.22,70
+KBS,KBS,Food & Beverage,Agro & Food Industry,Group 2: Daily MACD > 0 (<= 5d),2,False,2,19,6.28,-0.31746031746030523,0.003,-0.007,0.01,0.06,0.196,54.0,6.26,6.22,6.31,6.34,6.03,True,False,0.39,0.35,70
+TMD,TMD,Packaging,Industrials,Group 2: Daily MACD > 0 (<= 5d),2,False,3,6,27.3,0.0,0.009,-0.006,0.015,0.197,0.69,52.7,27.24,27.22,27.26,,,False,False,0.96,1.12,66
+CTW,CTW,Industrial Materials & Machinery,Industrials,Group 2: Daily MACD > 0 (<= 5d),2,False,5,15,6.1,,0.004,-0.006,0.01,0.106,0.638,46.1,,,,,,False,False,0.11,0.01,52
+TISCO,TISCO,Banking,Financials,Group 1: Daily MACD < 0,1,True,0,2,125.5,-0.3968253968253954,-0.107,-0.137,0.031,1.336,7.118,50.6,124.9,125.46,125.26,125.61,121.02,True,False,282.53,171.18,89
+TC,TC,Food & Beverage,Agro & Food Industry,Group 1: Daily MACD < 0,1,True,0,5,8.64,1.1709601873536535,-0.001,-0.026,0.025,0.482,0.484,59.3,8.48,8.51,8.49,8.37,7.03,True,False,1.52,1.13,84
+EGCO,EGCO,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,0,131.5,1.1538461538461497,-0.333,-0.012,-0.321,2.064,2.652,47.5,132.05,132.46,131.44,130.89,124.01,True,False,104.62,78.37,80
+DMT,DMT,Transportation & Logistics,Services,Group 1: Daily MACD < 0,1,True,0,5,12.05,0.4166666666666652,-0.007,-0.015,0.008,0.087,0.264,55.9,11.98,12.01,12.02,12.06,11.75,True,False,2.21,1.64,78
+SPRC,SPRC,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,8,12.6,1.6129032258064502,-0.186,-0.223,0.037,0.667,1.6,47.0,12.48,12.59,13.58,13.52,10.38,True,False,208.33,87.4,76
+S11,S11,Finance & Securities,Financials,Group 1: Daily MACD < 0,1,False,0,0,4.58,1.7777777777777892,-0.004,-0.003,-0.001,0.098,0.311,53.4,4.55,4.56,4.52,4.55,4.27,True,False,0.14,0.0,75
+KKP,KKP,Banking,Financials,Group 1: Daily MACD < 0,1,False,0,6,108.0,-0.4608294930875556,-1.069,-1.634,0.566,2.311,15.017,48.5,106.6,107.88,111.68,113.0,99.92,True,False,700.42,249.44,71
+GC,GC,Petrochemicals & Chemicals,Industrials,Group 1: Daily MACD < 0,1,True,0,5,5.32,0.7575757575757569,-0.013,-0.019,0.006,0.112,0.103,52.1,5.29,5.3,5.34,5.32,4.95,True,False,0.57,0.71,70
+GTB,GTB,Industrial,Industrial,Group 1: Daily MACD < 0,1,True,0,2,0.76,0.0,-0.004,-0.005,0.001,0.007,0.009,49.7,0.75,0.76,0.77,0.77,0.74,True,False,0.1,0.03,70
+CRC,CRC,Commerce,Services,Group 1: Daily MACD < 0,1,False,0,0,29.8,0.33670033670034627,-0.612,-0.53,-0.082,1.516,0.327,41.7,29.86,31.16,31.54,30.56,25.37,True,False,425.77,224.9,68
+CENTEL,CENTEL,Tourism & Leisure,Services,Group 1: Daily MACD < 0,1,False,0,0,43.2,-0.6896551724137834,-0.386,-0.135,-0.251,1.646,2.168,41.2,43.85,44.68,44.55,44.02,38.88,True,False,176.87,204.98,68
+BBGI,BBGI,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,15,5.36,1.5151515151515138,-0.108,-0.168,0.059,0.062,0.283,48.4,5.26,5.21,5.92,6.07,5.09,True,False,5.37,3.51,67
+STECH,STECH,Construction Materials,Property & Construction,Group 1: Daily MACD < 0,1,False,0,0,1.64,0.0,-0.004,0.001,-0.005,0.104,0.067,47.2,1.64,1.66,1.64,1.62,1.32,True,False,0.12,0.19,67
+PLANB,PLANB,Media & Publishing,Services,Group 1: Daily MACD < 0,1,False,0,0,7.22,-0.8241758241758323,-0.188,-0.15,-0.038,0.525,0.215,39.6,7.43,7.62,8.08,7.42,5.85,True,False,147.57,73.3,66
+PSP,PSP,Industrial Materials & Machinery,Industrials,Group 1: Daily MACD < 0,1,False,0,17,6.64,0.911854103343468,-0.067,-0.108,0.041,0.031,0.333,52.6,6.48,6.49,6.87,7.11,6.27,True,False,3.33,2.21,65
+RATCH,RATCH,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,0,34.5,0.29069767441860517,-0.561,-0.496,-0.065,0.171,1.513,41.2,34.79,35.44,36.5,36.92,34.14,True,False,108.13,69.41,63
+SGC,SGC,Finance & Securities,Financials,Group 1: Daily MACD < 0,1,False,0,14,1.59,-2.4539877300613355,-0.02,-0.032,0.012,0.045,0.031,45.5,1.61,1.58,1.75,1.68,1.43,True,False,37.36,31.83,61
+INOX,INOX,Steel and Metal Products,Industrials,Group 1: Daily MACD < 0,1,True,0,4,3.62,0.0,-0.031,-0.04,0.009,0.125,0.902,47.8,3.59,3.62,3.73,3.81,3.15,True,False,0.08,0.0,61
+HANA,HANA,Electronic Components,Technology,Group 1: Daily MACD < 0,1,False,0,6,44.3,-2.207505518763797,-0.118,-0.234,0.116,1.799,3.687,48.2,44.54,44.88,45.93,46.89,39.0,True,False,1067.94,804.97,60
+COM7,COM7,Commerce,Services,Group 1: Daily MACD < 0,1,False,0,7,30.4,-0.9771986970684043,-0.223,-0.272,0.049,0.799,1.613,45.1,30.53,30.65,31.65,30.93,28.01,True,False,225.66,266.29,60
+SMT,SMT,Electronic Components,Technology,Group 1: Daily MACD < 0,1,False,0,15,5.48,-2.142857142857124,-0.141,-0.195,0.053,0.365,0.97,45.1,5.53,5.54,6.33,6.15,4.29,True,False,119.62,82.98,60
+RCL,RCL,Transportation & Logistics,Services,Group 1: Daily MACD < 0,1,False,0,18,40.8,0.990099009900991,-0.062,-0.537,0.475,0.811,4.349,56.7,39.57,38.75,42.17,43.06,36.98,True,False,87.21,45.13,60
+AKR,AKR,Industrial Materials & Machinery,Industrials,Group 1: Daily MACD < 0,1,False,0,14,0.95,0.0,-0.012,-0.015,0.004,0.001,0.01,46.5,0.94,0.95,1.0,1.0,0.95,True,False,2.93,1.4,60
+IRC,IRC,Automotive,Industrials,Group 1: Daily MACD < 0,1,True,0,1,13.1,0.0,-0.016,-0.017,0.0,0.213,0.057,51.3,13.05,13.07,13.12,13.19,,False,False,0.34,0.05,60
+MIDA,MIDA,Commerce,Services,Group 1: Daily MACD < 0,1,False,0,0,0.41,0.0,-0.004,-0.003,-0.002,0.009,0.023,47.2,0.41,0.42,0.42,0.43,0.38,True,False,0.1,0.0,59
+GPSC,GPSC,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,0,47.5,-0.6276150627614996,-0.504,-0.314,-0.189,0.898,1.561,38.2,49.22,49.36,50.14,50.03,45.11,True,False,266.82,210.89,58
+SCL,SCL,Industrial,Industrial,Group 1: Daily MACD < 0,1,True,0,2,1.55,-1.273885350318471,-0.017,-0.018,0.0,0.016,0.093,42.7,1.56,1.58,1.63,1.62,1.5,True,False,0.08,0.02,57
+SINGER,SINGER,Commerce,Services,Group 1: Daily MACD < 0,1,False,0,13,10.0,-0.4975124378109541,-0.397,-0.409,0.012,0.186,0.151,36.3,10.41,10.52,11.89,11.6,9.58,True,False,60.97,82.32,55
+AYUD,AYUD,Insurance,Financials,Group 1: Daily MACD < 0,1,True,0,2,41.7,0.7246376811594235,-0.084,-0.128,0.044,0.197,2.028,53.3,41.33,41.3,,,,False,False,0.56,0.89,55
+GPI,GPI,Media & Publishing,Services,Group 1: Daily MACD < 0,1,False,0,0,1.75,0.0,-0.004,-0.004,-0.0,0.003,0.029,47.7,1.75,1.75,1.77,1.77,1.74,True,False,0.21,0.13,55
+SSP,SSP,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,0,6.64,-0.8955223880597107,-0.044,-0.032,-0.012,0.507,0.156,41.9,6.96,6.75,7.19,6.85,5.21,True,False,20.35,4.86,54
+GUNKUL,GUNKUL,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,9,4.16,-1.421800947867291,-0.104,-0.107,0.003,0.032,0.574,37.5,4.3,4.37,4.65,4.82,4.13,True,False,180.88,215.71,53
+LTMH,LTMH,Services,Services,Group 1: Daily MACD < 0,1,False,0,0,9.8,-0.40650406504064707,-0.441,-0.24,-0.201,0.992,1.462,32.6,10.33,11.25,11.31,10.19,7.67,True,False,0.88,0.86,53
+PIS,PIS,Technology,Technology,Group 1: Daily MACD < 0,1,False,0,12,5.16,1.5748031496062964,-0.058,-0.087,0.029,0.078,0.008,52.0,5.07,5.1,,,,False,False,0.21,0.53,53
+STC,STC,Property & Construction,Property & Construction,Group 1: Daily MACD < 0,1,False,0,0,0.72,0.0,-0.002,-0.001,-0.001,0.036,0.048,45.5,0.73,0.73,0.73,0.71,0.62,True,False,0.03,0.02,53
+ADB,ADB,Industrial,Industrial,Group 1: Daily MACD < 0,1,False,0,12,0.87,-1.1363636363636354,-0.017,-0.027,0.01,0.003,0.029,45.0,0.88,0.86,0.95,1.04,0.84,True,False,0.48,0.33,51
+ASEFA,ASEFA,Industrial Materials & Machinery,Industrials,Group 1: Daily MACD < 0,1,False,0,0,5.94,0.0,-0.185,-0.171,-0.013,0.153,0.752,34.6,6.12,6.24,6.76,6.59,5.69,True,False,2.32,2.3,50
+IT,IT,Commerce,Services,Group 1: Daily MACD < 0,1,False,0,15,6.4,-0.31152647975076775,-0.043,-0.08,0.037,0.046,0.681,48.9,6.35,6.32,6.64,6.82,6.07,True,False,0.25,0.32,50
+PAP,PAP,Steel and Metal Products,Industrials,Group 1: Daily MACD < 0,1,False,0,9,2.92,2.0979020979021046,-0.041,-0.048,0.007,0.057,0.201,46.3,2.89,2.93,3.05,3.13,,False,False,0.24,0.02,49
+NNCL,NNCL,Property Development,Property & Construction,Group 1: Daily MACD < 0,1,False,0,0,1.75,-1.6853932584269704,-0.004,-0.003,-0.0,0.023,0.013,42.3,1.77,1.77,1.78,1.77,1.69,True,False,0.15,0.13,47
+KGEN,KGEN,Services,Services,Group 1: Daily MACD < 0,1,False,0,0,1.64,-2.3809523809523836,-0.056,-0.02,-0.036,0.06,0.194,37.8,1.73,1.91,1.77,1.69,1.64,False,False,29.38,19.1,45
+LOXLEY,LOXLEY,Commerce,Services,Group 1: Daily MACD < 0,1,False,0,13,1.61,-0.6172839506172867,-0.02,-0.023,0.003,0.016,0.052,39.6,1.62,1.63,1.7,1.72,1.57,True,False,0.91,2.51,45
+TEAM,TEAM,Electronic Components,Technology,Group 1: Daily MACD < 0,1,False,0,16,4.62,-0.8583690987124526,-0.108,-0.137,0.029,0.02,0.421,42.2,4.68,4.66,5.24,5.43,4.56,True,False,4.59,1.87,44
+SEAOIL,SEAOIL,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,0,3.38,2.4242424242424176,-0.031,-0.025,-0.006,0.012,0.148,46.7,3.37,3.4,3.47,3.47,3.39,False,False,0.5,0.37,44
+QTC,QTC,Industrial Materials & Machinery,Industrials,Group 1: Daily MACD < 0,1,False,0,9,4.72,0.0,-0.053,-0.07,0.016,0.056,0.258,42.5,4.73,4.75,4.97,5.02,4.5,True,False,0.19,0.2,42
+YUASA,YUASA,Industrial,Industrial,Group 1: Daily MACD < 0,1,False,0,0,14.6,-0.34129692832765013,-0.192,-0.177,-0.015,0.085,0.931,37.3,14.69,,,,,False,False,0.18,0.08,38
+SELIC,SELIC,Industrial Materials & Machinery,Industrials,Group 1: Daily MACD < 0,1,False,0,11,3.02,,-0.009,-0.011,0.002,0.041,0.069,47.4,,,,,,False,False,0.09,0.12,37
+BJCHI,BJCHI,Construction Services,Property & Construction,Group 1: Daily MACD < 0,1,False,0,10,2.72,0.0,-0.05,-0.058,0.008,0.147,0.48,38.2,2.74,2.77,,,,False,False,0.05,0.02,35
+VARO,VARO,Industrial Materials & Machinery,Industrials,Group 1: Daily MACD < 0,1,False,0,19,4.8,,-0.087,-0.109,0.022,0.008,0.088,47.5,,,,,,False,False,0.01,0.0,32
+SWC,SWC,Industrial,Industrial,Group 1: Daily MACD < 0,1,False,0,0,4.7,,-0.007,-0.002,-0.005,0.056,0.217,50.6,,,,,,False,False,0.0,0.0,32
+TAE,TAE,Energy & Utilities,Resources,Group 1: Daily MACD < 0,1,False,0,11,1.42,-0.6993006993006978,-0.023,-0.029,0.006,0.012,0.174,35.3,1.42,1.43,1.52,1.56,1.42,False,False,0.24,0.12,30
+BIZ,BIZ,Personal Products & Pharmaceuticals,Consumer Products,Group 1: Daily MACD < 0,1,False,0,0,5.2,-12.457912457912457,-0.057,-0.025,-0.031,0.034,0.547,22.4,5.78,5.81,5.91,5.96,5.61,False,False,0.74,1.95,22
